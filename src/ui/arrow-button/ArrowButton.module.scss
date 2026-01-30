@@ -1,6 +1,7 @@
 .container {
 	position: fixed;
 	top: 31px;
+	z-index: 1001;
 	display: flex;
 	flex-shrink: 0;
 	justify-content: center;
@@ -9,7 +10,8 @@
 	width: 100px;
 	height: 100px;
 	background-color: #000000;
-	border-right: 1px;
+	border-right: 1px solid #000000;
+	cursor: pointer;
 	transition: transform 0.5s ease;
 }
 
@@ -22,7 +24,7 @@
 }
 
 .container_open {
-	transform: translate(616px);
+	transform: translateX(616px);
 }
 
 .arrow {
