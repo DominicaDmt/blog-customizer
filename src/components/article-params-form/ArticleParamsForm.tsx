@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { ArrowButton } from 'src/ui/arrow-button';
 import { Button } from 'src/ui/button';
 import { Select } from 'src/ui/select';
@@ -14,7 +14,6 @@ import {
 	ArticleStateType,
 	OptionType,
 } from 'src/constants/articleProps';
-import { useOutsideClickClose } from 'src/ui/select/hooks/useOutsideClickClose';
 import styles from './ArticleParamsForm.module.scss';
 
 type ArticleParamsFormProps = {
@@ -35,16 +34,24 @@ export const ArticleParamsForm = ({
 	const [formState, setFormState] = useState<ArticleStateType>(currentSettings);
 	const sidebarRef = useRef<HTMLDivElement>(null);
 
-	useOutsideClickClose({
-		isOpen,
-		rootRef: sidebarRef as React.RefObject<HTMLDivElement>,
-		onClose: () => {
-			if (isOpen) onClose();
-		},
-		onChange: (newValue) => {
-			if (!newValue && isOpen) onClose();
-		},
-	});
+	useEffect(() => {
+		if (!isOpen) return;
+
+		const handleClickOutside = (event: MouseEvent) => {
+			if (
+				sidebarRef.current &&
+				!sidebarRef.current.contains(event.target as Node)
+			) {
+				onClose();
+			}
+		};
+
+		document.addEventListener('mousedown', handleClickOutside);
+
+		return () => {
+			document.removeEventListener('mousedown', handleClickOutside);
+		};
+	}, [isOpen, onClose]);
 
 	const handleFormChange = (key: keyof ArticleStateType, value: OptionType) => {
 		setFormState((prev) => ({
@@ -58,15 +65,14 @@ export const ArticleParamsForm = ({
 		onApply(formState);
 	};
 
-	const handleReset = () => {
+	const handleResetClick = () => {
 		setFormState(defaultArticleState);
 		onReset();
 	};
 
-	// Обновление формы при изменении currentSettings
-	useState(() => {
+	useEffect(() => {
 		setFormState(currentSettings);
-	});
+	}, [currentSettings]);
 
 	return (
 		<>
@@ -82,14 +88,15 @@ export const ArticleParamsForm = ({
 							fontSize: '31px',
 							fontWeight: 800,
 							textTransform: 'uppercase',
-							marginBottom: '50px',
 							textAlign: 'center',
+							marginBottom: '50px',
 							fontFamily: 'Open Sans, sans-serif',
+							margin: 0,
+							padding: 0,
 						}}>
 						Задайте параметры
 					</h2>
 
-					{/* Шрифт */}
 					<div style={{ marginBottom: '40px' }}>
 						<Select
 							selected={formState.fontFamilyOption}
@@ -103,7 +110,6 @@ export const ArticleParamsForm = ({
 
 					<Separator />
 
-					{/* Размер шрифта */}
 					<div style={{ margin: '40px 0' }}>
 						<RadioGroup
 							name='fontSize'
@@ -116,7 +122,6 @@ export const ArticleParamsForm = ({
 
 					<Separator />
 
-					{/* Цвет шрифта */}
 					<div style={{ margin: '40px 0' }}>
 						<Select
 							selected={formState.fontColor}
@@ -128,7 +133,6 @@ export const ArticleParamsForm = ({
 
 					<Separator />
 
-					{/* Цвет фона */}
 					<div style={{ margin: '40px 0' }}>
 						<Select
 							selected={formState.backgroundColor}
@@ -140,7 +144,6 @@ export const ArticleParamsForm = ({
 
 					<Separator />
 
-					{/* Ширина контента - ИЗМЕНЕНО НА Select */}
 					<div style={{ margin: '40px 0' }}>
 						<Select
 							selected={formState.contentWidth}
@@ -155,7 +158,7 @@ export const ArticleParamsForm = ({
 							title='Сбросить'
 							htmlType='button'
 							type='clear'
-							onClick={handleReset}
+							onClick={handleResetClick}
 						/>
 						<Button title='Применить' htmlType='submit' type='apply' />
 					</div>
